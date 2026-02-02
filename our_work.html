@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Process Mind Map: Dancing with the Stars Ranking Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        .mindmap-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        .central-node {
+            background: linear-gradient(135deg, #3498db, #2c80b9);
+            color: white;
+            padding: 25px 35px;
+            border-radius: 50%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+            z-index: 10;
+            margin-bottom: 60px;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            border: 4px solid white;
+        }
+        .branch-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        .branch-row::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 30px;
+            background: #3498db;
+        }
+        .problem-node {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            width: 280px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            border-top: 5px solid;
+        }
+        .problem-node:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+        .problem-node.p1 { border-color: #e74c3c; }
+        .problem-node.p2 { border-color: #2ecc71; }
+        .problem-node.p3 { border-color: #f39c12; }
+        .problem-node.p4 { border-color: #9b59b6; }
+        .problem-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        .problem-title::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .p1 .problem-title::before { background: #e74c3c; }
+        .p2 .problem-title::before { background: #2ecc71; }
+        .p3 .problem-title::before { background: #f39c12; }
+        .p4 .problem-title::before { background: #9b59b6; }
+        .method-list {
+            list-style: none;
+            padding-left: 5px;
+        }
+        .method-list li {
+            padding: 6px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .method-list li:last-child {
+            border-bottom: none;
+        }
+        .method-list strong {
+            color: #555;
+        }
+        .key-insight {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            border-radius: 0 6px 6px 0;
+        }
+        .connector {
+            position: absolute;
+            background: #bdc3c7;
+            z-index: 1;
+        }
+        .horizontal-connector {
+            width: 100%;
+            height: 2px;
+            top: 50%;
+            left: 0;
+        }
+        .vertical-connector {
+            width: 2px;
+            height: 60px;
+            top: -60px;
+            left: 50%;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+        @media (max-width: 1200px) {
+            .branch-row {
+                gap: 20px;
+            }
+            .problem-node {
+                width: 260px;
+            }
+        }
+        @media (max-width: 992px) {
+            .branch-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 40px;
+            }
+            .problem-node {
+                width: 90%;
+                max-width: 400px;
+            }
+            .central-node {
+                width: 200px;
+                height: 200px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Research Process Mind Map</h1>
+            <p class="subtitle">Mathematical Modeling of Competitive Fairness in "Dancing with the Stars" Dynamic Ranking System</p>
+        </header>
+
+        <div class="mindmap-container">
+            <!-- Central Research Theme -->
+            <div class="central-node">
+                Modeling Dynamic Ranking & Fairness<br>in "Dancing with the Stars"
+            </div>
+
+            <!-- Problem Branches -->
+            <div class="branch-row">
+                <!-- Problem 1 -->
+                <div class="problem-node p1">
+                    <div class="problem-title">Problem 1: Fan Vote Proportion Estimation</div>
+                    <ul class="method-list">
+                        <li><strong>Models:</strong> Three fan proportion models for different voting strategies</li>
+                        <li><strong>Method:</strong> Monte Carlo simulation to quantify weekly estimation uncertainty</li>
+                        <li><strong>Enhancement:</strong> Machine learning model for extended percentage-based strategy</li>
+                    </ul>
+                    <div class="key-insight">
+                        Quantifies uncertainty in fan voting ratios using probabilistic methods.
+                    </div>
+                </div>
+
+                <!-- Problem 2 -->
+                <div class="problem-node p2">
+                    <div class="problem-title">Problem 2: Fan Influence & Demographic Analysis</div>
+                    <ul class="method-list">
+                        <li><strong>Approach:</strong> Spearman's Rank Correlation & Distribution-based Algorithm</li>
+                        <li><strong>Goal:</strong> Identify optimal method for amplifying fan influence per season</li>
+                        <li><strong>Demographics:</strong> Core elderly viewership vs. rising Millennial engagement</li>
+                        <li><strong>Assessment:</strong> Method efficacy through psychological effects</li>
+                    </ul>
+                    <div class="key-insight">
+                        Links voting patterns to viewer demographics and psychological impacts.
+                    </div>
+                </div>
+
+                <!-- Problem 3 -->
+                <div class="problem-node p3">
+                    <div class="problem-title">Problem 3: Celebrity Performance Drivers</div>
+                    <ul class="method-list">
+                        <li><strong>Framework:</strong> Dual-model (Random Forest Classifier + MMD-optimized transfer learning)</li>
+                        <li><strong>Findings:</strong> Judicial preference for technical rigor</li>
+                        <li><strong>Temporal Trend:</strong> Scoring standard inflation over time</li>
+                        <li><strong>Advantage:</strong> Vocal/acting background contestants statistically favored</li>
+                    </ul>
+                    <div class="key-insight">
+                        Reveals systemic biases in judging and contestant background advantages.
+                    </div>
+                </div>
+
+                <!-- Problem 4 -->
+                <div class="problem-node p4">
+                    <div class="problem-title">Problem 4: Hybrid Scoring Model Proposal</div>
+                    <ul class="method-list">
+                        <li><strong>Solution:</strong> Hybrid model to balance popularity vs. merit</li>
+                        <li><strong>Technique:</strong> Logarithmic transformation to mitigate extreme votes</li>
+                        <li><strong>Safety Valve:</strong> 'Bottom 2 Dance-Off' for judicial correction</li>
+                        <li><strong>Validation:</strong> Monte Carlo simulations to correct historical anomalies</li>
+                    </ul>
+                    <div class="key-insight">
+                        Achieves equilibrium between commercial entertainment and competitive fairness.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Research Mind Map | Data-Driven Analysis of Reality Show Competition Dynamics</p>
+            <p>Methodologies: Monte Carlo Simulation • Machine Learning • Statistical Correlation • Hybrid Modeling</p>
+        </footer>
+    </div>
+
+    <script>
+        // Simple interaction: highlight node on click
+        document.querySelectorAll('.problem-node').forEach(node => {
+            node.addEventListener('click', function() {
+                this.style.transform = this.style.transform === 'translateY(-8px) scale(1.02)' ?
+                                      'translateY(0px) scale(1)' :
+                                      'translateY(-8px) scale(1.02)';
+            });
+        });
+
+        // Add a subtle animation to central node on load
+        window.addEventListener('load', () => {
+            const centralNode = document.querySelector('.central-node');
+            centralNode.style.opacity = '0';
+            centralNode.style.transform = 'scale(0.9)';
+
+            setTimeout(() => {
+                centralNode.style.transition = 'opacity 0.8s, transform 0.8s';
+                centralNode.style.opacity = '1';
+                centralNode.style.transform = 'scale(1)';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

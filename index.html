@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Background Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        .background-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .bg-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .split-background {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .split-left, .split-right {
+            width: 50%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .button-container {
+            position: absolute;
+            top: 50%;
+            right: 40px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            z-index: 10;
+        }
+
+        .nav-button {
+            background: rgba(255, 255, 255, 0.85);
+            border: none;
+            border-radius: 12px;
+            padding: 20px 30px;
+            width: 220px;
+            text-align: left;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-button:hover {
+            transform: translateX(-10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-button:active {
+            transform: translateX(-8px) scale(0.98);
+        }
+
+        .button-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            vertical-align: middle;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .timeline .button-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232e86de"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>');
+        }
+
+        .highlight .button-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e74c3c"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>');
+        }
+
+        .suggestions .button-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%232ecc71"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>');
+        }
+
+        .page-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .page-content.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .content-inner {
+            max-width: 800px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .page-text {
+            font-size: 1.2rem;
+            color: #34495e;
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #2c3e50;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .close-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-container" id="backgroundContainer"></div>
+
+    <div class="button-container">
+        <button class="nav-button timeline" id="timelineBtn">
+            <span class="button-icon"></span>
+            Timeline
+        </button>
+        <button class="nav-button highlight" id="highlightBtn">
+            <span class="button-icon"></span>
+            Our Work
+        </button>
+        <button class="nav-button suggestions" id="suggestionsBtn">
+            <span class="button-icon"></span>
+            Our Suggestions
+        </button>
+    </div>
+
+    <div class="page-content" id="highlightPage">
+        <button class="close-btn" id="closeHighlight">×</button>
+        <div class="content-inner">
+            <h1 class="page-title">Highlight Review</h1>
+            <p class="page-text">This is the Highlight Review page. Here you can review and revisit the most important highlights and achievements.</p>
+        </div>
+    </div>
+
+    <div class="page-content" id="suggestionsPage">
+        <button class="close-btn" id="closeSuggestions">×</button>
+        <div class="content-inner">
+            <h1 class="page-title">Our Suggestions</h1>
+            <p class="page-text">This is the Our Suggestions page. Here you'll find personalized recommendations and suggestions based on your activity.</p>
+        </div>
+    </div>
+
+    <script>
+        const backgrounds = [
+            {
+                type: 'single',
+                src: 'first.png',
+                alt: 'First Background'
+            },
+            {
+                type: 'single',
+                src: 'second.png',
+                alt: 'Second Background'
+            },
+            {
+                type: 'split',
+                leftSrc: 'three.png',
+                rightSrc: 'four.png',
+                alt: 'Split Background'
+            },
+            {
+                type: 'single',
+                src: 'five.png',
+                alt: 'Fifth Background'
+            }
+        ];
+
+        const backgroundContainer = document.getElementById('backgroundContainer');
+        let currentBgIndex = 0;
+        let bgInterval;
+
+        function initBackgrounds() {
+            backgrounds.forEach((bg, index) => {
+                let bgElement;
+
+                if (bg.type === 'split') {
+                    bgElement = document.createElement('div');
+                    bgElement.className = 'split-background bg-image';
+                    bgElement.dataset.index = index;
+
+                    const leftImg = document.createElement('img');
+                    leftImg.className = 'split-left';
+                    leftImg.src = bg.leftSrc;
+                    leftImg.alt = bg.alt + ' left';
+
+                    const rightImg = document.createElement('img');
+                    rightImg.className = 'split-right';
+                    rightImg.src = bg.rightSrc;
+                    rightImg.alt = bg.alt + ' right';
+
+                    bgElement.appendChild(leftImg);
+                    bgElement.appendChild(rightImg);
+                } else {
+                    bgElement = document.createElement('img');
+                    bgElement.className = 'bg-image';
+                    bgElement.src = bg.src;
+                    bgElement.alt = bg.alt;
+                    bgElement.dataset.index = index;
+                }
+
+                backgroundContainer.appendChild(bgElement);
+            });
+
+            showBackground(0);
+            startBackgroundRotation();
+        }
+
+        function showBackground(index) {
+            const bgImages = document.querySelectorAll('.bg-image');
+
+            bgImages.forEach(img => {
+                img.style.opacity = 0;
+            });
+
+            const currentBg = document.querySelector(`.bg-image[data-index="${index}"]`);
+            if (currentBg) {
+                currentBg.style.opacity = 1;
+            }
+
+            currentBgIndex = index;
+        }
+
+        function nextBackground() {
+            const nextIndex = (currentBgIndex + 1) % backgrounds.length;
+            showBackground(nextIndex);
+        }
+
+        function startBackgroundRotation() {
+            bgInterval = setInterval(nextBackground, 2300); // 修改1: 从3000ms改为2300ms
+        }
+
+        const timelineBtn = document.getElementById('timelineBtn');
+        const highlightBtn = document.getElementById('highlightBtn');
+        const suggestionsBtn = document.getElementById('suggestionsBtn');
+
+        const highlightPage = document.getElementById('highlightPage');
+        const suggestionsPage = document.getElementById('suggestionsPage');
+
+        const closeHighlight = document.getElementById('closeHighlight');
+        const closeSuggestions = document.getElementById('closeSuggestions');
+
+        function showPage(pageElement) {
+            clearInterval(bgInterval);
+
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            pageElement.classList.add('active');
+        }
+
+        function hideAllPages() {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            startBackgroundRotation();
+        }
+
+        timelineBtn.addEventListener('click', () => {
+            window.location.href = 'timeline.html';
+        });
+
+        highlightBtn.addEventListener('click', () => {
+            window.location.href = 'our_work.html'; // 修改2: Our Work按钮链接到our_work.html
+        });
+
+        // 修改1: Our Suggestions按钮链接到our_suggestions.html
+        suggestionsBtn.addEventListener('click', () => {
+            window.location.href = 'our_suggestions.html';
+        });
+
+        closeHighlight.addEventListener('click', hideAllPages);
+        closeSuggestions.addEventListener('click', hideAllPages);
+
+        document.querySelectorAll('.page-content').forEach(page => {
+            page.addEventListener('click', (e) => {
+                if (e.target === page) {
+                    hideAllPages();
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                hideAllPages();
+            }
+
+            if (e.key >= '1' && e.key <= '4') {
+                const index = parseInt(e.key) - 1;
+                if (index < backgrounds.length) {
+                    clearInterval(bgInterval);
+                    showBackground(index);
+                    setTimeout(startBackgroundRotation, 2300);
+                }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', initBackgrounds);
+    </script>
+</body>
+</html>

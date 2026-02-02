@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DWTS Timeline - Interactive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .timeline-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .timeline-header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .timeline-header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timeline-header p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 时间线主轴线 */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(to bottom, #ff7e5f, #feb47b);
+            transform: translateX(-50%);
+            z-index: 1;
+            border-radius: 3px;
+            box-shadow: 0 0 20px rgba(255, 126, 95, 0.5);
+        }
+
+        /* 时间线节点容器 */
+        .timeline-nodes {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 单个时间线节点 */
+        .timeline-node {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 100px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .timeline-node.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-node:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-node:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        /* 节点内容 */
+        .node-content {
+            width: 45%;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-node:nth-child(odd) .node-content {
+            margin-right: 5%;
+        }
+
+        .timeline-node:nth-child(even) .node-content {
+            margin-left: 5%;
+        }
+
+        .node-content:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 节点装饰点 */
+        .node-point {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 24px;
+            height: 24px;
+            background: #ff7e5f;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            border: 4px solid #1a1a2e;
+            box-shadow: 0 0 0 4px #ff7e5f;
+            transition: all 0.3s ease;
+        }
+
+        .node-point.active {
+            transform: translate(-50%, -50%) scale(1.3);
+            box-shadow: 0 0 0 6px #ff7e5f, 0 0 20px #ff7e5f;
+        }
+
+        /* 节点连接线 */
+        .node-connector {
+            position: absolute;
+            width: 50px;
+            height: 3px;
+            background: #ff7e5f;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+
+        .timeline-node:nth-child(odd) .node-connector {
+            right: 0;
+        }
+
+        .timeline-node:nth-child(even) .node-connector {
+            left: 0;
+        }
+
+        /* 节点标题 */
+        .node-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .node-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            border-radius: 2px;
+        }
+
+        /* 节点季节标记 */
+        .node-season {
+            display: inline-block;
+            background: linear-gradient(90deg, #36d1dc, #5b86e5);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        /* 节点日期 */
+        .node-date {
+            color: #f5576c;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .node-date::before {
+            content: '📅';
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* 节点描述 */
+        .node-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* 节点标签 */
+        .node-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            background: #f1f8ff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #0366d6;
+            border: 1px solid #d1e6ff;
+        }
+
+        .tag.controversy {
+            background: #fff0f0;
+            color: #d73a49;
+            border-color: #fdb8c0;
+        }
+
+        .tag.milestone {
+            background: #f0fff4;
+            color: #28a745;
+            border-color: #bef5cb;
+        }
+
+        /* 阶段标题 */
+        .phase-title {
+            text-align: center;
+            margin: 80px 0 40px;
+            position: relative;
+        }
+
+        .phase-title h2 {
+            display: inline-block;
+            background: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.8rem;
+            color: #2c3e50;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .phase-title::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff7e5f, transparent);
+            z-index: 1;
+        }
+
+        /* 投票系统时间线 */
+        .voting-timeline {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 60px auto;
+            max-width: 1000px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .voting-title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .voting-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #36d1dc, #5b86e5);
+            border-radius: 2px;
+        }
+
+        .voting-phase {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid;
+            transition: transform 0.3s ease;
+        }
+
+        .voting-phase:hover {
+            transform: translateX(10px);
+        }
+
+        .voting-phase:nth-child(1) {
+            border-left-color: #ff7e5f;
+        }
+
+        .voting-phase:nth-child(2) {
+            border-left-color: #36d1dc;
+        }
+
+        .voting-phase:nth-child(3) {
+            border-left-color: #5b86e5;
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .phase-season {
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .phase-name {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .phase-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* 控制按钮 */
+        .timeline-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .play-btn {
+            background: linear-gradient(90deg, #36d1dc, #5b86e5);
+            color: white;
+        }
+
+        .pause-btn {
+            background: linear-gradient(90deg, #ff7e5f, #feb47b);
+            color: white;
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 126, 95, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 126, 95, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 126, 95, 0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .timeline-line {
+                left: 30px;
+            }
+
+            .timeline-node {
+                flex-direction: row !important;
+                justify-content: flex-start;
+                margin-left: 60px;
+            }
+
+            .node-content {
+                width: calc(100% - 80px);
+                margin-right: 0 !important;
+                margin-left: 0 !important;
+            }
+
+            .node-connector {
+                width: 30px;
+                left: -30px !important;
+                right: auto !important;
+            }
+
+            .timeline-header h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .timeline-container {
+                padding: 20px 15px;
+            }
+
+            .timeline-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .node-content {
+                padding: 20px;
+            }
+
+            .node-title {
+                font-size: 1.5rem;
+            }
+
+            .voting-timeline {
+                padding: 20px;
+            }
+
+            .phase-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="timeline-container">
+        <header class="timeline-header">
+            <h1>DWTS Season Chronology & Voting System Timeline</h1>
+            <p>An interactive timeline showcasing the evolution of Dancing With The Stars from Season 1 to Season 34, including major milestones and voting system changes.</p>
+        </header>
+
+        <div class="timeline">
+            <div class="timeline-line"></div>
+
+            <div class="phase-title">
+                <h2>Early Seasons (1-10)</h2>
+            </div>
+
+            <div class="timeline-nodes">
+                <!-- Node 1 -->
+                <div class="timeline-node" data-season="1-2">
+                    <div class="node-point pulse"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 1-2</div>
+                        <h3 class="node-title">Rank-based Voting Period</h3>
+                        <div class="node-date">2005.6.1 - 2006.5.22</div>
+                        <p class="node-description">The initial seasons featured a rank-based voting system where viewers ranked their favorite performances. This period established the show's format and built its core audience.</p>
+                        <div class="node-tags">
+                            <span class="tag">Foundational Era</span>
+                            <span class="tag">Rank-based System</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Node 2 -->
+                <div class="timeline-node" data-season="3-10">
+                    <div class="node-point"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 3-10</div>
+                        <h3 class="node-title">Early Growth & Format Refinement</h3>
+                        <div class="node-date">2006.9.12 - 2010.3.22</div>
+                        <p class="node-description">The show gained significant popularity, refining its format and expanding its audience. Key moments included celebrity breakthroughs and technical innovations in dance presentation.</p>
+                        <div class="node-tags">
+                            <span class="tag">Growth Phase</span>
+                            <span class="tag milestone">Format Established</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-title">
+                <h2>Middle Seasons (11-20)</h2>
+            </div>
+
+            <div class="timeline-nodes">
+                <!-- Node 3 -->
+                <div class="timeline-node" data-season="15">
+                    <div class="node-point"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 15</div>
+                        <h3 class="node-title">All-Star Season</h3>
+                        <div class="node-date">2015.9.14</div>
+                        <p class="node-description">A special anniversary season featuring returning champions and fan favorites. This milestone season celebrated the show's success and brought back memorable contestants.</p>
+                        <div class="node-tags">
+                            <span class="tag milestone">All-Star Season</span>
+                            <span class="tag">Anniversary</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Node 4 -->
+                <div class="timeline-node" data-season="26">
+                    <div class="node-point"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 26</div>
+                        <h3 class="node-title">Athlete Season</h3>
+                        <div class="node-date">2018.4.30</div>
+                        <p class="node-description">A special season featuring athletes from various sports, bringing a new dynamic to the competition with their discipline and physicality.</p>
+                        <div class="node-tags">
+                            <span class="tag milestone">Athlete Theme</span>
+                            <span class="tag">Special Edition</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="phase-title">
+                <h2>Recent Seasons (21-34)</h2>
+            </div>
+
+            <div class="timeline-nodes">
+                <!-- Node 5 -->
+                <div class="timeline-node" data-season="28-34">
+                    <div class="node-point"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 28-34</div>
+                        <h3 class="node-title">Rank + Judge Save System</h3>
+                        <div class="node-date">2019.9.16 - 2025.9.16</div>
+                        <p class="node-description">Introduction of the "Judges Choice" element and hybrid voting system combining rank-based viewer voting with judge save options, creating more strategic gameplay.</p>
+                        <div class="node-tags">
+                            <span class="tag">Hybrid System</span>
+                            <span class="tag">Judges Choice</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Node 6 -->
+                <div class="timeline-node" data-season="34">
+                    <div class="node-point"></div>
+                    <div class="node-connector"></div>
+                    <div class="node-content">
+                        <div class="node-season">Season 34</div>
+                        <h3 class="node-title">20th Birthday Party</h3>
+                        <div class="node-date">2025.9.16</div>
+                        <p class="node-description">Celebrating 20 years of DWTS with special performances, returning legends, and retrospective moments highlighting the show's cultural impact and evolution.</p>
+                        <div class="node-tags">
+                            <span class="tag milestone">20th Anniversary</span>
+                            <span class="tag">Celebration</span>
+                            <span class="tag">Cultural Impact</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="voting-timeline">
+                <h2 class="voting-title">DWTS Voting System Timeline</h2>
+
+                <div class="voting-phase">
+                    <div class="phase-header">
+                        <div class="phase-season">Season 1-2</div>
+                        <div class="phase-name">Rank-based Period</div>
+                    </div>
+                    <p class="phase-description">The original voting system where viewers ranked contestants. This system was straightforward but limited in capturing nuanced preferences.</p>
+                    <div class="node-tags">
+                        <span class="tag controversy">Jenny Ace Controversy</span>
+                    </div>
+                </div>
+
+                <div class="voting-phase">
+                    <div class="phase-header">
+                        <div class="phase-season">Season 3-27</div>
+                        <div class="phase-name">Percentage-based Period</div>
+                    </div>
+                    <p class="phase-description">Transitioned to percentage-based voting, allowing for more precise audience measurement and contestant comparison.</p>
+                    <div class="node-tags">
+                        <span class="tag controversy">Bobby Bones Controversy</span>
+                        <span class="tag">Officially described as "extremely popular" and "attracting Gen Z and younger millennials"</span>
+                    </div>
+                </div>
+
+                <div class="voting-phase">
+                    <div class="phase-header">
+                        <div class="phase-season">Season 28-34</div>
+                        <div class="phase-name">Rank + Judge Save</div>
+                    </div>
+                    <p class="phase-description">Hybrid system combining viewer rankings with judge intervention capabilities, adding strategic depth to the competition.</p>
+                    <div class="node-tags">
+                        <span class="tag milestone">Judges Choice introduced</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="timeline-controls">
+        <button class="control-btn play-btn" id="playTimeline">▶</button>
+        <button class="control-btn pause-btn" id="pauseTimeline">⏸</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineNodes = document.querySelectorAll('.timeline-node');
+            const nodePoints = document.querySelectorAll('.node-point');
+            const playBtn = document.getElementById('playTimeline');
+            const pauseBtn = document.getElementById('pauseTimeline');
+
+            let autoScrollInterval;
+            let currentActiveNode = 0;
+
+            // 观察时间线节点的可见性
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+
+                        // 激活对应的节点点
+                        const nodeIndex = Array.from(timelineNodes).indexOf(entry.target);
+                        if (nodeIndex !== -1) {
+                            activateNodePoint(nodeIndex);
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.5,
+                rootMargin: '0px 0px -100px 0px'
+            });
+
+            // 观察所有时间线节点
+            timelineNodes.forEach(node => {
+                observer.observe(node);
+            });
+
+            // 激活节点点
+            function activateNodePoint(index) {
+                nodePoints.forEach(point => point.classList.remove('active'));
+                if (nodePoints[index]) {
+                    nodePoints[index].classList.add('active');
+                    currentActiveNode = index;
+                }
+            }
+
+            // 自动播放时间线
+            function startAutoScroll() {
+                if (autoScrollInterval) clearInterval(autoScrollInterval);
+
+                autoScrollInterval = setInterval(() => {
+                    const nextNode = (currentActiveNode + 1) % timelineNodes.length;
+
+                    // 滚动到下一个节点
+                    timelineNodes[nextNode].scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+
+                    // 激活对应的节点点
+                    activateNodePoint(nextNode);
+
+                    // 如果是最后一个节点，回到第一个
+                    if (nextNode === timelineNodes.length - 1) {
+                        setTimeout(() => {
+                            timelineNodes[0].scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                            activateNodePoint(0);
+                        }, 3000);
+                    }
+                }, 4000); // 每4秒切换一个节点
+            }
+
+            // 停止自动播放
+            function stopAutoScroll() {
+                if (autoScrollInterval) {
+                    clearInterval(autoScrollInterval);
+                    autoScrollInterval = null;
+                }
+            }
+
+            // 点击节点点滚动到对应节点
+            nodePoints.forEach((point, index) => {
+                point.addEventListener('click', () => {
+                    stopAutoScroll();
+                    timelineNodes[index].scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    activateNodePoint(index);
+                });
+            });
+
+            // 节点点击效果
+            timelineNodes.forEach(node => {
+                node.addEventListener('click', () => {
+                    node.querySelector('.node-content').style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        node.querySelector('.node-content').style.transform = '';
+                    }, 200);
+                });
+            });
+
+            // 投票阶段悬停效果
+            const votingPhases = document.querySelectorAll('.voting-phase');
+            votingPhases.forEach(phase => {
+                phase.addEventListener('mouseenter', () => {
+                    phase.style.transform = 'translateY(-5px)';
+                });
+
+                phase.addEventListener('mouseleave', () => {
+                    phase.style.transform = '';
+                });
+            });
+
+            // 控制按钮事件
+            playBtn.addEventListener('click', () => {
+                startAutoScroll();
+                playBtn.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    playBtn.style.transform = '';
+                }, 200);
+            });
+
+            pauseBtn.addEventListener('click', () => {
+                stopAutoScroll();
+                pauseBtn.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    pauseBtn.style.transform = '';
+                }, 200);
+            });
+
+            // 初始激活第一个节点点
+            activateNodePoint(0);
+
+            // 添加键盘控制
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown' || e.key === ' ') {
+                    e.preventDefault();
+                    const nextNode = (currentActiveNode + 1) % timelineNodes.length;
+                    timelineNodes[nextNode].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    activateNodePoint(nextNode);
+                    stopAutoScroll();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prevNode = currentActiveNode === 0 ? timelineNodes.length - 1 : currentActiveNode - 1;
+                    timelineNodes[prevNode].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    activateNodePoint(prevNode);
+                    stopAutoScroll();
+                } else if (e.key === 'p' || e.key === 'P') {
+                    startAutoScroll();
+                } else if (e.key === 's' || e.key === 'S') {
+                    stopAutoScroll();
+                }
+            });
+
+            // 初始滚动到顶部
+            window.scrollTo(0, 0);
+
+            // 添加页面加载动画
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+        });
+    </script>
+</body>
+</html>
